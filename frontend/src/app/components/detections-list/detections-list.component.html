@@ -1,0 +1,100 @@
+<div class="detections-list">
+  <h2>All Detections</h2>
+
+  <!-- Filters -->
+  <div class="card">
+    <h3>Filters</h3>
+    <div class="filters">
+      <div class="form-group">
+        <label for="manufacturer">Manufacturer</label>
+        <select id="manufacturer" [(ngModel)]="filterManufacturerId" (change)="applyFilters()">
+          <option [ngValue]="null">All Manufacturers</option>
+          <option *ngFor="let manufacturer of manufacturers" [ngValue]="manufacturer.id">
+            {{ manufacturer.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input 
+          type="text" 
+          id="location" 
+          [(ngModel)]="filterLocation" 
+          placeholder="e.g., Building A"
+          (keyup.enter)="applyFilters()"
+        />
+      </div>
+
+      <div class="form-group" style="display: flex; gap: 10px; align-items: flex-end;">
+        <button (click)="applyFilters()" class="btn-primary">Apply Filters</button>
+        <button (click)="clearFilters()" class="btn-secondary">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error card" style="background-color: #ffebee; color: #c62828;">
+    <p><strong>Error:</strong> {{ error }}</p>
+    <button (click)="loadDetections()" class="btn-primary">Retry</button>
+  </div>
+
+  <!-- Detections Table -->
+  <div *ngIf="!loading && !error" class="card">
+    <div *ngIf="detections.length === 0" style="text-align: center; padding: 20px; color: #999;">
+      No detections found with the current filters.
+    </div>
+
+    <div *ngIf="detections.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>MAC Address</th>
+            <th>Manufacturer</th>
+            <th>RSSI</th>
+            <th>Signal</th>
+            <th>Location</th>
+            <th>Detected At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let detection of detections">
+            <td>{{ detection.id }}</td>
+            <td><code>{{ detection.mac_address }}</code></td>
+            <td>{{ detection.manufacturer_name || 'Unknown' }}</td>
+            <td>{{ detection.rssi }} dBm</td>
+            <td>
+              <span class="badge" [ngClass]="getSignalClass(detection.rssi)">
+                {{ getSignalStrength(detection.rssi) }}
+              </span>
+            </td>
+            <td>{{ detection.sensor_location }}</td>
+            <td>{{ formatDate(detection.detected_at) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div *ngIf="pagination" class="pagination">
+        <button (click)="previousPage()" [disabled]="currentPage === 1">
+          Previous
+        </button>
+
+        <span style="padding: 0 20px;">
+          Page {{ pagination.current_page }} of {{ pagination.total_pages }}
+          ({{ pagination.total }} total)
+        </span>
+
+        <button (click)="nextPage()" [disabled]="currentPage === pagination.total_pages">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

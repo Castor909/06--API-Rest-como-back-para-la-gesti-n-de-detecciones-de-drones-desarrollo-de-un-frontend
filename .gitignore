@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Logs
+*.log
+backend.log
+frontend.log
+
+# Process IDs
+*.pid
+.backend.pid
+.frontend.pid
+
+# Temporary files
+tmp/
+temp/

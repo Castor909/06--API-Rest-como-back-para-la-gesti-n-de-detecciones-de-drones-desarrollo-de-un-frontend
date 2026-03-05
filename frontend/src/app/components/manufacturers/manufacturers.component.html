@@ -1,0 +1,77 @@
+<div class="manufacturers">
+  <h2>Drone Manufacturers Database</h2>
+
+  <!-- Search -->
+  <div class="card">
+    <div class="form-group">
+      <label for="search">Search Manufacturers</label>
+      <input
+        type="text"
+        id="search"
+        [(ngModel)]="searchTerm"
+        (input)="filterManufacturers(searchTerm)"
+        placeholder="Search by name or OUI..."
+      />
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error card" style="background-color: #ffebee; color: #c62828;">
+    <p><strong>Error:</strong> {{ error }}</p>
+    <button (click)="loadManufacturers()" class="btn-primary">Retry</button>
+  </div>
+
+  <!-- Manufacturers List -->
+  <div *ngIf="!loading && !error" class="card">
+    <div style="margin-bottom: 20px;">
+      <p style="color: #666;">
+        Showing {{ filteredManufacturers.length }} of {{ manufacturers.length }} manufacturers
+      </p>
+    </div>
+
+    <div *ngIf="filteredManufacturers.length === 0" style="text-align: center; padding: 20px; color: #999;">
+      No manufacturers found matching your search criteria.
+    </div>
+
+    <table *ngIf="filteredManufacturers.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>OUI</th>
+          <th>Manufacturer Name</th>
+          <th>Added Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let manufacturer of filteredManufacturers">
+          <td>{{ manufacturer.id }}</td>
+          <td><code>{{ manufacturer.oui }}</code></td>
+          <td>{{ manufacturer.name }}</td>
+          <td>{{ formatDate(manufacturer.created_at) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Info Card -->
+  <div class="card" style="background-color: #e3f2fd; border-left: 4px solid #2196f3;">
+    <h3 style="color: #1976d2; margin-bottom: 15px;">ℹ️ About OUI</h3>
+    <p style="margin-bottom: 10px;">
+      <strong>OUI</strong> (Organizationally Unique Identifier) is the first 3 bytes of a MAC address.
+      It identifies the manufacturer of the network device.
+    </p>
+    <p style="margin-bottom: 10px;">
+      <strong>Example:</strong> A MAC address <code>60:60:1F:AA:BB:CC</code> has OUI <code>60:60:1F</code>,
+      which belongs to DJI Technology Co., Ltd.
+    </p>
+    <p>
+      When the system detects a drone, it uses the OUI to automatically identify the manufacturer
+      if it exists in this database.
+    </p>
+  </div>
+</div>

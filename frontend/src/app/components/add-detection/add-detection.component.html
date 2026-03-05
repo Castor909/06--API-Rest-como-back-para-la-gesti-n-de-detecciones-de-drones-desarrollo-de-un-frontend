@@ -1,0 +1,101 @@
+<div class="add-detection">
+  <h2>Add New Detection</h2>
+
+  <div class="card">
+    <form (ngSubmit)="onSubmit()">
+      <!-- MAC Address -->
+      <div class="form-group">
+        <label for="mac">MAC Address *</label>
+        <input
+          type="text"
+          id="mac"
+          [(ngModel)]="detection.mac"
+          name="mac"
+          placeholder="60:60:1F:AA:BB:CC"
+          (input)="formatMACAddress()"
+          required
+          maxlength="17"
+        />
+        <small style="color: #666;">Format: XX:XX:XX:XX:XX:XX (auto-formatted)</small>
+      </div>
+
+      <!-- RSSI -->
+      <div class="form-group">
+        <label for="rssi">RSSI (dBm) *</label>
+        <input
+          type="number"
+          id="rssi"
+          [(ngModel)]="detection.rssi"
+          name="rssi"
+          min="-100"
+          max="0"
+          required
+        />
+        <small style="color: #666;">Signal strength in dBm (-100 to 0, typical range: -30 to -90)</small>
+      </div>
+
+      <!-- Sensor Location -->
+      <div class="form-group">
+        <label for="location">Sensor Location *</label>
+        <input
+          type="text"
+          id="location"
+          [(ngModel)]="detection.sensor_location"
+          name="location"
+          placeholder="e.g., Building A - Floor 3"
+          required
+        />
+        <small style="color: #666;">Describe where the sensor that detected this device is located</small>
+      </div>
+
+      <!-- Timestamp -->
+      <div class="form-group">
+        <label for="timestamp">Detection Timestamp</label>
+        <input
+          type="datetime-local"
+          id="timestamp"
+          [(ngModel)]="detection.timestamp"
+          name="timestamp"
+        />
+        <small style="color: #666;">Leave as current time or adjust if needed</small>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="alert alert-error">
+        {{ error }}
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="success" class="alert alert-success">
+        ✓ Detection created successfully! Redirecting to detections list...
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Creating...' : 'Create Detection' }}
+        </button>
+        <button type="button" class="btn-secondary" routerLink="/detections" [disabled]="loading">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Info Card -->
+  <div class="card" style="background-color: #e3f2fd; border-left: 4px solid #2196f3;">
+    <h3 style="color: #1976d2; margin-bottom: 15px;">ℹ️ Information</h3>
+    <p style="margin-bottom: 10px;">
+      <strong>MAC Address:</strong> The unique hardware address of the detected device.
+      The system will automatically try to identify the manufacturer.
+    </p>
+    <p style="margin-bottom: 10px;">
+      <strong>RSSI:</strong> Received Signal Strength Indicator. Lower values (more negative) 
+      indicate weaker signals and potentially greater distance.
+    </p>
+    <p>
+      <strong>Common Drone Manufacturers:</strong> DJI, Parrot, Yuneec, and others. 
+      If the manufacturer is in our database, it will be automatically identified.
+    </p>
+  </div>
+</div>

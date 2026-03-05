@@ -1,0 +1,76 @@
+<div class="dashboard">
+  <h2>Dashboard Overview</h2>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div *ngIf="error" class="error card" style="background-color: #ffebee; color: #c62828;">
+    <p><strong>Error:</strong> {{ error }}</p>
+    <button (click)="loadDashboardData()" class="btn-primary">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && stats">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Detections</h3>
+        <div class="value">{{ stats.total_detections }}</div>
+      </div>
+
+      <div class="stat-card">
+        <h3>Known Drones</h3>
+        <div class="value">{{ stats.known_drones_count }}</div>
+      </div>
+
+      <div class="stat-card">
+        <h3>Unknown Devices</h3>
+        <div class="value">{{ stats.unknown_devices_count }}</div>
+      </div>
+
+      <div class="stat-card">
+        <h3>Top Manufacturer</h3>
+        <div class="value" style="font-size: 1.2em;">{{ stats.top_manufacturer || 'N/A' }}</div>
+      </div>
+    </div>
+
+    <!-- Latest Detections -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3>Latest Detections</h3>
+        <a routerLink="/detections" class="btn-primary">View All</a>
+      </div>
+
+      <div *ngIf="latestDetections.length === 0" style="text-align: center; padding: 20px; color: #999;">
+        No detections recorded yet.
+      </div>
+
+      <table *ngIf="latestDetections.length > 0">
+        <thead>
+          <tr>
+            <th>MAC Address</th>
+            <th>Manufacturer</th>
+            <th>RSSI</th>
+            <th>Signal</th>
+            <th>Location</th>
+            <th>Detected At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let detection of latestDetections">
+            <td><code>{{ detection.mac_address }}</code></td>
+            <td>{{ detection.manufacturer_name || 'Unknown' }}</td>
+            <td>{{ detection.rssi }} dBm</td>
+            <td>
+              <span class="badge" [ngClass]="getSignalClass(detection.rssi)">
+                {{ getSignalStrength(detection.rssi) }}
+              </span>
+            </td>
+            <td>{{ detection.sensor_location }}</td>
+            <td>{{ formatDate(detection.detected_at) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
